@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NATALIS CHRONICLE — Historical Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;900&family=Share+Tech+Mono&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void: #010306;
+  --deep: #030810;
+  --surface: #050d1a;
+  --card: rgba(3,8,18,0.95);
+  --glass: rgba(6,14,30,0.7);
+  --border: rgba(255,30,60,0.10);
+  --border-md: rgba(255,30,60,0.22);
+  --border-hot: rgba(255,30,60,0.50);
+  --red: #FF1E3C; --red-dim: rgba(255,30,60,0.15);
+  --gold: #C9A84C; --gold-dim: rgba(201,168,76,0.12);
+  --blue: #0A84FF; --blue-dim: rgba(10,132,255,0.10);
+  --green: #00FF88; --green-dim: rgba(0,255,136,0.08);
+  --dim: #344a66; --body: #7a90b0; --prime: #d8e2f0;
+  --font-brand: 'Exo 2', sans-serif;
+  --font-mono:  'Share Tech Mono', monospace;
+  --font-serif: 'Crimson Pro', Georgia, serif;
+}
+*,*::before,*::after {box-sizing:border-box;margin:0;padding:0;}
+html { scroll-behavior: smooth; }
+body {
+  background: var(--void); color: var(--prime);
+  font-family: var(--font-brand); overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+::-webkit-scrollbar { width: 2px; }
+::-webkit-scrollbar-thumb { background: var(--red); }
+
+/* ── GRID OVERLAY ── */
+.grid-overlay {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    linear-gradient(rgba(255,30,60,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,30,60,0.025) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+  height: 50px; background: rgba(1,3,8,0.96);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(20px);
+  display: flex; align-items: center; padding: 0 16px; gap: 10px;
+}
+.topbar-logo {
+  font-family: var(--font-brand); font-weight: 900;
+  font-size: 15px; letter-spacing: 3px; color: var(--red);
+  text-shadow: 0 0 12px rgba(255,30,60,0.6);
+}
+.topbar-sep { color: var(--border-md); font-size: 12px; }
+.topbar-section {
+  font-family: var(--font-mono); font-size: 8px;
+  letter-spacing: 3px; color: var(--dim);
+}
+.topbar-back {
+  margin-left: auto;
+  font-family: var(--font-mono); font-size: 8px;
+  letter-spacing: 2px; color: var(--dim); cursor: pointer;
+  padding: 5px 12px; border: 1px solid var(--border);
+  border-radius: 4px; transition: all 0.2s; text-decoration: none;
+}
+.topbar-back:hover { color: var(--red); border-color: var(--border-md); }
+
+/* ── CHAPTER NAV (sticky side) ── */
+.chapter-nav {
+  position: fixed; left: 0; top: 50px; bottom: 0; width: 3px;
+  z-index: 800; display: flex; flex-direction: column;
+}
+.chapter-nav-pip {
+  flex: 1; background: var(--border); cursor: pointer;
+  transition: all 0.3s;
+}
+.chapter-nav-pip.active { background: var(--red); box-shadow: 2px 0 8px var(--red); }
+
+/* ── SCROLL PROGRESS ── */
+.scroll-progress {
+  position: fixed; top: 50px; left: 0; right: 0; height: 1px;
+  z-index: 901; background: var(--border);
+}
+.scroll-bar {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--red), var(--gold));
+  box-shadow: 0 0 6px var(--red);
+  transition: width 0.1s;
+}
+
+/* ── MAIN CONTENT ── */
+main { padding-top: 50px; }
+
+/* ── CHAPTER STRUCTURE ── */
+.chapter {
+  min-height: 100vh; position: relative;
+  display: flex; flex-direction: column;
+  justify-content: center; overflow: hidden;
+}
+
+/* ── CHAPTER INTROS ── */
+.chapter-intro {
+  padding: 60px 24px 40px;
+  position: relative; z-index: 2;
+}
+.chapter-num {
+  font-family: var(--font-mono); font-size: 8px;
+  letter-spacing: 4px; color: var(--red);
+  margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
+}
+.chapter-num::before {
+  content: ''; display: block; width: 20px; height: 1px;
+  background: var(--red); box-shadow: 0 0 6px var(--red);
+}
+.chapter-title {
+  font-family: var(--font-brand); font-weight: 900;
+  font-size: 30px; line-height: 1.05; letter-spacing: -0.5px;
+  margin-bottom: 16px;
+}
+.chapter-period {
+  font-family: var(--font-mono); font-size: 9px;
+  letter-spacing: 3px; color: var(--gold);
+  margin-bottom: 12px;
+}
+.chapter-summary {
+  font-family: var(--font-serif); font-size: 14px;
+  line-height: 1.8; color: var(--body);
+  max-width: 480px;
+}
+
+/* ── CONTENT BLOCKS ── */
+.content-block {
+  padding: 24px 24px; position: relative; z-index: 2;
+}
+.body-text {
+  font-family: var(--font-serif); font-size: 13px;
+  line-height: 1.9; color: var(--body);
+  margin-bottom: 16px;
+}
+.body-text strong { color: var(--prime); font-weight: 600; }
+.body-text .alarm { color: var(--red); font-style: italic; }
+.body-text .gold { color: var(--gold); }
+
+/* ── DATA CARDS ── */
+.data-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px; margin-bottom: 14px;
+  position: relative; overflow: hidden;
+}
+.data-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-md), transparent);
+}
+.data-card-title {
+  font-family: var(--font-mono); font-size: 8px;
+  letter-spacing: 2.5px; color: var(--dim); margin-bottom: 14px;
+}
+.stat-row {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.stat-pill {
+  padding: 10px 14px; border-radius: 8px;
+  border: 1px solid var(--border-md);
+  background: rgba(255,30,60,0.05);
+}
+.stat-pill-val {
+  font-family: var(--font-mono); font-size: 20px;
+  font-weight: bold; line-height: 1;
+}
+.stat-pill-label {
+  font-family: var(--font-mono); font-size: 7px;
+  letter-spacing: 1px; color: var(--dim); margin-top: 3px;
+}
+
+/* ── DIVIDERS ── */
+.section-divider {
+  height: 1px; margin: 32px 24px;
+  background: linear-gradient(90deg, transparent, var(--border-md), transparent);
+  position: relative; z-index: 2;
+}
+
+/* ── CHAPTER CANVAS BACKGROUNDS ── */
+.chapter-canvas {
+  position: absolute; inset: 0; z-index: 1;
+}
+
+/* ══════════════════════════════════
+   CHAPTER 1 — PROLOGUE
+══════════════════════════════════ */
+#ch-prologue {
+  background: radial-gradient(ellipse at 50% 30%, rgba(255,30,60,0.06) 0%, var(--void) 70%);
+  border-bottom: 1px solid var(--border);
+}
+
+.prologue-globe {
+  width: 100%; display: flex; justify-content: center;
+  padding: 24px 0; position: relative; z-index: 2;
+}
+
+.timeline-strip {
+  display: flex; overflow-x: auto; gap: 0;
+  padding: 0 24px 16px; position: relative; z-index: 2;
+}
+.timeline-strip::-webkit-scrollbar { height: 2px; }
+.timeline-strip::-webkit-scrollbar-thumb { background: var(--red); }
+
+.timeline-node {
+  flex-shrink: 0; width: 90px;
+  display: flex; flex-direction: column; align-items: center;
+  position: relative; cursor: pointer;
+}
+.timeline-node::after {
+  content: ''; position: absolute;
+  top: 18px; left: calc(50% + 8px);
+  width: calc(100% - 16px); height: 1px;
+  background: var(--border);
+}
+.timeline-node:last-child::after { display: none; }
+.timeline-dot {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid var(--border-md);
+  background: var(--surface); position: relative; z-index: 1;
+  transition: all 0.3s;
+}
+.timeline-node:hover .timeline-dot {
+  border-color: var(--red);
+  box-shadow: 0 0 10px var(--red);
+}
+.timeline-year {
+  font-family: var(--font-mono); font-size: 8px;
+  letter-spacing: 1px; color: var(--dim); margin-top: 6px;
+}
+.timeline-tfr {
+  font-family: var(--font-mono); font-size: 11px;
+  font-weight: bold; margin-top: 2px;
+}
+.timeline-event {
+  font-size: 7px; color: var(--dim); text-align: center;
+  margin-top: 3px; line-height: 1.3; max-width: 80px;
+}
+
+/* ══════════════════════════════════
+   CHAPTER 2 — CHINA
+══════════════════════════════════ */
+#ch-china {
+  background: #0a0004;
+}
+
+.china-atmosphere {
+  position: absolute; inset: 0; z-index: 1;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(180,0,20,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(100,0,0,0.06) 0%, transparent 50%);
+}
+
+.china-hero-text {
+  padding: 60px 24px 20px; position: relative; z-index: 2;
+}
+.china-year-stamp {
+  font-family: var(--font-mono); font-size: 72px;
+  font-weight: 900; color: rgba(255,0,20,0.06);
+  line-height: 1; letter-spacing: -3px;
+  position: absolute; right: 16px; top: 50px;
+  pointer-events: none;
+}
+.china-mandate {
+  font-family: var(--font-brand); font-weight: 900;
+  font-size: 13px; letter-spacing: 3px; color: rgba(255,30,60,0.5);
+  margin-bottom: 10px; text-transform: uppercase;
+}
+.china-main-title {
+  font-family: var(--font-brand); font-weight: 900;
+  font-size: 28px; line-height: 1.1; color: #FF0820;
+  text-shadow: 0 0 30px rgba(255,8,32,0.5), 0 0 60px rgba(255,8,32,0.2);
+  margin-bottom: 16px;
+}
+.china-subtitle {
+  font-family: var(--font-mono); font-size: 9px;
+  letter-spacing: 2px; color: rgba(180,40,60,0.7);
+  margin-bottom: 20px;
+}
+
+/* FALLING CHARACTERS effect */
+.china-rain {
+  position: absolute; inset: 0; z-index: 1;
+  pointer-events: none; overflow: hidden;
+}
+.rain-col {
+  position: absolute; top: -20px;
+  font-family: var(--font-mono); font-size: 10px;
+  color: rgba(255,0,20,0.08);
+  animation: rainFall linear infinite;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  white-space: nowrap;
+}
+@keyframes rainFall {
+  from { transform: translateY(-100px); opacity: 0.15; }
+  to { transform: translateY(110vh); opacity: 0; }
+}
+
+/* POLICY TIMELINE */
+.policy-timeline { padding: 0 24px; position: relative; z-index: 2; }
+.policy-event {
+  display: flex; gap: 14px; margin-bottom: 18px;
+  position: relative;
+}
+.policy-event::before {
+  content: ''; position: absolute;
+  left: 38px; top: 28px; bottom: -18px; width: 1px;
+  background: linear-gradient(180deg, rgba(255,0,20,0.3), transparent);
+}
+.policy-event:last-child::before { display: none; }
+.policy-year-badge {
+  flex-shrink: 0; width: 64px; padding: 6px 8px; text-align: center;
+  background: rgba(255,0,20,0.08);
+  border: 1px solid rgba(255,0,20,0.2);
+  border-radius: 6px;
+  font-family: var(--font-mono); font-size: 11px; color: #FF0820;
+}
+.policy-content {}
+.policy-label {
+  font-family: var(--font-mono); font-size: 8px;
+  letter-spacing: 1.5px; color: rgba(255,80,100,0.6);
+  margin-bottom: 4px; text-transform: uppercase;
+}
+.policy-desc {
+  font-family: var(--font-serif); font-size: 12px;
+  line-height: 1.7; color: rgba(180,100,110,0.85);
+}
+.policy-desc strong { color: rgba(255,60,80,0.9); }
+
+/* ABORTION COUNTER */
+.abortion-counter {
+  margin: 24px; padding: 20px;
+  background: rgba(255,0,20,0.04);
+  border: 1px solid rgba(255,0,20,0.15);
+  border-radius: 10px; position: relative; z-index: 2;
+  text-align: center;
+}
+.abortion-counter-num {
+  font-family: var(--font-mono); font-size: 42px;
+  font-weight: bold; color: #FF0820;
+  text-shadow: 0 0 30px rgba(255,8,32,0.5);
+  line-height: 1;
+  animation: counterGlow 2s ease-in-out infinite;
+}
+@keyframes counterGlow {
+  0%,100% { text-shadow: 0 0 20px rgba(255,8,32,0.4); }
+  50% { text-shadow: 0 0 40px rgba(255,8,32,0.7), 0 0 80px rgba(255,8,32,0.3); }
+}
+.abortion-counter-label {
+  font-family: var(--font-mono); font-size: 8px;
+  letter-spacing: 3px; color: rgba(180,40,60,0.6);
+  margin-top: 8px;
+}
+.abortion-counter-context {
+  font-size: 10px; color: rgba(120,60,70,0.7);
+  margin-top: 10px; line-height: 1.6;
+}
+
+/* TFR COLLAPSE CHART */
+.tfr-collapse-chart { margin: 0 24px 24px; position: relative; z-index: 2; }
+
+/* ══════════════════════════════════
+   CHAPTER 3 — JAPAN
+══════════════════════════════════ */
+#ch-japan {
+  background: linear-gradient(180deg, #020810 0%, #010408 100%);
+  border-top: 1px solid var(--border);
+}
+
+.japan-atmosphere {
+  position: absolute; inset: 0; z-index: 1;
+  background: radial-gradient(ellipse at 70% 40%, rgba(10,100,200,0.05) 0%, transparent 60%);
+}
+
+.age-pyramid-wrap {
+  padding: 0 24px; position: relative; z-index: 2;
+  margin: 8px 0 20px;
+}
+.pyramid-title {
+  font-family: var(--font-mono); font-size: 8px;
+  letter-spacing: 2px; color: var(--dim); margin-bottom: 12px;
+  text-align: center;
+}
+.pyramid-bar-row {
+  display: flex; align-items: center; margin-bottom: 3px; gap: 6px;
+}
+.pyramid-label {
+  font-family: var(--font-mono); font-size: 7px;
+  color: var(--dim); width: 32px; text-align: right; flex-shrink: 0;
+}
+.pyramid-bars {
+  display: flex; align-items: center; flex: 1; gap: 2px;
+}
+.pyramid-bar-m, .pyramid-bar-f {
+  height: 10px; border-radius: 2px; transition: all 0.5s;
+}
+.pyramid-bar-m { background: linear-gradient(90deg, var(--blue), rgba(10,132,255,0.3)); margin-left: auto; }
+.pyramid-bar-f { background: linear-gradient(90deg, rgba(255,30,100,0.3), rgba(255,30,100,0.7)); }
+.pyramid-center {
+  font-family: var(--font-mono); font-size: 6px; color: var(--dim);
+  width: 26px; text-align: center; flex-shrink: 0;
+}
+
+.diaper-comparison {
+  margin: 0 24px 24px; padding: 16px;
+  background: rgba(10,132,255,0.04);
+  border: 1px solid rgba(10,132,255,0.12);
+  border-radius: 10px; position: relative; z-index: 2;
+}
+.diaper-comparison-title {
+  font-family: var(--font-mono); font-size: 8px;
+  letter-spacing: 2px; color: rgba(10,132,255,0.6); margin-bottom: 14px;
+}
+.diaper-row {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
+}
+.diaper-icon { font-size: 20px; }
+.diaper-bar-wrap { flex: 1; }
+.diaper-bar-label {
+  font-family: var(--font-mono); font-size: 8px; color: var(--body);
+  margin-bottom: 4px;
+}
+.diaper-bar-track {
+  height: 6px; background: rgba(255,255,255,0.05);
+  border-radius: 3px; overflow: hidden;
+}
+.diaper-bar-fill {
+  height: 100%; border-radius: 3px; transition: width 1s ease;
+}
+.diaper-val {
+  font-family: var(--font-mono); font-size: 11px;
+  font-weight: bold; min-width: 50px; text-align: right;
+}
+
+/* ══════════════════════════════════
+   CHAPTER 4 — SOUTH KOREA
+══════════════════════════════════ */
+#ch-korea {
+  background: #010208;
+  border-top: 1px solid var(--border);
+}
+
+.korea-zero {
+  font-family: var(--font-brand); font-weight: 900;
+  font-size: 120px; letter-spacing: -6px;
+  color: rgba(255,30,60,0.04); line-height: 1;
+  position: absolute; right: -10px; top: 40px;
+  pointer-events: none;
+}
+
+.generational-terms {
+  margin: 0 24px 20px; position: relative; z-index: 2;
+}
+.term-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 14px; margin-bottom: 10px;
+}
+.term-korean {
+  font-family: var(--font-brand); font-size: 18px;
+  font-weight: 700; color: var(--red);
+  text-shadow: 0 0 10px rgba(255,30,60,0.3);
+  margin-bottom: 4px;
+}
+.term-romanized {
+  font-family: var(--font-mono); font-size: 9px;
+  letter-spacing: 2px; color: var(--dim); margin-bottom: 8px;
+}
+.term-meaning {
+  font-family: var(--font-serif); font-size: 12px;
+  line-height: 1.7; color: var(--body);
+}
+
+.cost-comparison {
+  margin: 0 24px 20px; position: relative; z-index: 2;
+}
+.cost-title {
+  font-family: var(--font-mono); font-size: 8px;
+  letter-spacing: 2px; color: var(--dim); margin-bottom: 12px;
+}
+.cost-row {
+  display: flex; justify-content: space-between;
+  align-items: center; padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.cost-row:last-child { border-bottom: none; }
+.cost-item-label {
+  font-size: 11px; color: var(--body);
+}
+.cost-item-val {
+  font-family: var(--font-mono); font-size: 12px;
+  font-weight: bold; color: var(--red);
+}
+
+/* SPEND VS TFR CHART */
+.spend-chart { margin: 0 24px 20px; position: relative; z-index: 2; }
+
+/* ══════════════════════════════════
+   CHAPTER 5 — RUSSIA
+══════════════════════════════════ */
+#ch-russia {
+  background: linear-gradient(180deg, #02060e 0%, #010308 100%);
+  border-top: 1px solid var(--border);
+}
+
+.blackout-card {
+  margin: 0 24px 20px; padding: 20px;
+  background: rgba(0,0,0,0.8);
+  border: 1px solid rgba(255,30,60,0.15);
+  border-radius: 10px; position: relative; z-index: 2;
+  overflow: hidden;
+}
+.blackout-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(0,0,0,0) 0px, rgba(0,0,0,0) 18px,
+    rgba(255,30,60,0.01) 18px, rgba(255,30,60,0.01) 20px
+  );
+}
+.blackout-label {
+  font-family: var(--font-mono); font-size: 8px;
+  letter-spacing: 3px; color: rgba(255,30,60,0.3);
+  margin-bottom: 14px; text-transform: uppercase;
+}
+.blackout-title {
+  font-family: var(--font-brand); font-weight: 900;
+  font-size: 20px; color: rgba(200,20,40,0.9);
+  text-shadow: 0 0 20px rgba(255,30,60,0.3);
+  margin-bottom: 10px; line-height: 1.2;
+}
+.blackout-body {
+  font-family: var(--font-serif); font-size: 12px;
+  line-height: 1.8; color: rgba(120,80,90,0.85);
+}
+.blackout-body strong { color: rgba(200,80,100,0.9); }
+
+.policy-score-card {
+  margin: 0 24px 20px; padding: 16px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; position: relative; z-index: 2;
+}
+.policy-score-title {
+  font-family: var(--font-mono); font-size: 8px;
+  letter-spacing: 2px; color: var(--dim); margin-bottom: 14px;
+}
+.policy-score-item {
+  margin-bottom: 12px;
+}
+.policy-score-label {
+  display: flex; justify-content: space-between;
+  margin-bottom: 5px;
+  font-family: var(--font-mono); font-size: 9px; color: var(--body);
+}
+.policy-score-bar-track {
+  height: 4px; background: rgba(255,255,255,0.05);
+  border-radius: 3px; overflow: hidden;
+}
+.policy-score-bar-fill {
+  height: 100%; border-radius: 3px;
+}
+
+/* ══════════════════════════════════
+   CHAPTER 6 — SYSTEMIC ANALYSIS
+══════════════════════════════════ */
+#ch-system {
+  background: #010408;
+  border-top: 1px solid var(--border);
+}
+
+.oracle-voice {
+  margin: 0 24px 20px; padding: 20px;
+  background: linear-gradient(135deg, rgba(201,168,76,0.04), rgba(10,132,255,0.03));
+  border: 1px solid rgba(201,168,76,0.15);
+  border-radius: 10px; position: relative; z-index: 2;
+}
+.oracle-label {
+  font-family: var(--font-mono); font-size: 8px;
+  letter-spacing: 3px; color: var(--gold);
+  margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+}
+.oracle-label::before {
+  content: ''; display: block;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--gold); box-shadow: 0 0 8px var(--gold);
+}
+.oracle-text {
+  font-family: var(--font-serif); font-size: 13px;
+  line-height: 1.9; color: rgba(200,185,150,0.85);
+  font-style: italic;
+}
+.oracle-text strong { color: var(--gold); font-style: normal; }
+
+.wage-chart { margin: 0 24px 20px; position: relative; z-index: 2; }
+
+.equation-card {
+  margin: 0 24px 20px; padding: 16px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; position: relative; z-index: 2;
+  text-align: center;
+}
+.equation {
+  font-family: var(--font-mono); font-size: 11px;
+  color: var(--body); line-height: 2.2;
+}
+.equation .op { color: var(--dim); font-size: 10px; }
+.equation .red { color: var(--red); font-size: 14px; font-weight: bold; }
+.equation .gold { color: var(--gold); font-size: 14px; font-weight: bold; }
+.equation .result {
+  font-size: 18px; font-weight: bold; color: var(--red);
+  text-shadow: 0 0 15px rgba(255,30,60,0.4);
+  display: block; margin-top: 8px;
+}
+
+/* ══════════════════════════════════
+   CHAPTER 7 — AFRICA & PROJECTIONS
+══════════════════════════════════ */
+#ch-africa {
+  background: linear-gradient(180deg, #020908 0%, #010608 100%);
+  border-top: 1px solid var(--border);
+}
+
+.region-cards {
+  padding: 0 24px; position: relative; z-index: 2;
+  display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;
+}
+.region-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px;
+}
+.region-name {
+  font-family: var(--font-brand); font-weight: 700;
+  font-size: 13px; color: var(--prime); margin-bottom: 6px;
+}
+.region-stats-row {
+  display: flex; gap: 16px; flex-wrap: wrap;
+}
+.region-stat {}
+.region-stat-val {
+  font-family: var(--font-mono); font-size: 15px; font-weight: bold;
+}
+.region-stat-key {
+  font-family: var(--font-mono); font-size: 7px;
+  letter-spacing: 1px; color: var(--dim);
+}
+.region-body {
+  font-size: 10px; line-height: 1.6; color: var(--body);
+  margin-top: 8px;
+}
+
+/* ══════════════════════════════════
+   CHAPTER 8 — NATALIS VERDICT
+══════════════════════════════════ */
+#ch-verdict {
+  background: radial-gradient(ellipse at 50% 0%, rgba(255,30,60,0.08) 0%, #010306 60%);
+  border-top: 1px solid var(--border);
+  min-height: 80vh;
+}
+
+.verdict-text {
+  padding: 40px 24px 20px; position: relative; z-index: 2;
+}
+.verdict-quote {
+  font-family: var(--font-serif); font-size: 20px;
+  line-height: 1.5; color: var(--prime); font-style: italic;
+  margin-bottom: 20px; padding-left: 16px;
+  border-left: 2px solid var(--red);
+}
+.verdict-body {
+  font-family: var(--font-serif); font-size: 13px;
+  line-height: 1.9; color: var(--body); margin-bottom: 14px;
+}
+.verdict-body strong { color: var(--prime); font-weight: 600; }
+.verdict-body .red { color: var(--red); }
+.verdict-body .gold { color: var(--gold); }
+
+/* FOUNDER SECTION */
+.founder-section {
+  padding: 24px; position: relative; z-index: 2;
+  border-top: 1px solid var(--border); margin-top: 20px;
+}
+.founder-row {
+  display: flex; gap: 14px; align-items: flex-start;
+}
+.founder-avatar {
+  width: 72px; height: 88px; border-radius: 8px;
+  overflow: hidden; flex-shrink: 0;
+  border: 1px solid var(--border-md);
+}
+.founder-avatar img {
+  width: 100%; height: 100%; object-fit: cover;
+  object-position: center top;
+  filter: contrast(1.05) saturate(0.8);
+}
+.founder-meta {}
+.founder-name-sm {
+  font-family: var(--font-brand); font-weight: 900;
+  font-size: 14px; color: var(--prime); margin-bottom: 2px;
+}
+.founder-role-sm {
+  font-family: var(--font-mono); font-size: 7px;
+  letter-spacing: 2px; color: var(--gold); margin-bottom: 8px;
+}
+.founder-note-sm {
+  font-size: 10px; line-height: 1.6; color: var(--body);
+}
+.founder-contact-sm {
+  font-family: var(--font-mono); font-size: 8px;
+  color: var(--dim); margin-top: 6px;
+}
+
+/* FOOTER */
+.chronicle-footer {
+  padding: 24px; border-top: 1px solid var(--border);
+  position: relative; z-index: 2; text-align: center;
+}
+.footer-brand {
+  font-family: var(--font-brand); font-weight: 900;
+  font-size: 18px; letter-spacing: 4px; color: var(--red);
+  text-shadow: 0 0 15px rgba(255,30,60,0.4);
+}
+.footer-sub {
+  font-family: var(--font-mono); font-size: 7px;
+  letter-spacing: 2px; color: var(--dim); margin-top: 4px;
+}
+.footer-credits {
+  font-family: var(--font-mono); font-size: 8px;
+  color: var(--dim); margin-top: 16px; line-height: 1.8;
+}
+
+/* ── UTILITIES ── */
+.relative { position: relative; }
+.z2 { position: relative; z-index: 2; }
+.p24 { padding: 0 24px; }
+.mb16 { margin-bottom: 16px; }
+.text-red { color: var(--red); }
+.text-gold { color: var(--gold); }
+.glow-red { text-shadow: 0 0 15px rgba(255,30,60,0.5); }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .chapter-title { font-size: 22px; }
+  .chapter { min-height: auto; padding: 40px 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">NATALIS</div>
+  <div class="topbar-sep">·</div>
+  <div class="topbar-section">CHRONICLE</div>
+  <a href="NATALIS-CORE.html" class="topbar-back">← CORE</a>
+</div>
+
+<!-- SCROLL PROGRESS -->
+<div class="scroll-progress"><div class="scroll-bar" id="scroll-bar"></div></div>
+
+<!-- CHAPTER NAV PIPS -->
+<div class="chapter-nav" id="chapter-nav">
+  <div class="chapter-nav-pip active" onclick="scrollTo('#ch-prologue')"></div>
+  <div class="chapter-nav-pip" onclick="scrollTo('#ch-china')"></div>
+  <div class="chapter-nav-pip" onclick="scrollTo('#ch-japan')"></div>
+  <div class="chapter-nav-pip" onclick="scrollTo('#ch-korea')"></div>
+  <div class="chapter-nav-pip" onclick="scrollTo('#ch-russia')"></div>
+  <div class="chapter-nav-pip" onclick="scrollTo('#ch-system')"></div>
+  <div class="chapter-nav-pip" onclick="scrollTo('#ch-africa')"></div>
+  <div class="chapter-nav-pip" onclick="scrollTo('#ch-verdict')"></div>
+</div>
+
+<main>
+
+<!-- ══════════════════════════════════
+     CH 1: PROLOGUE
+══════════════════════════════════ -->
+<section class="chapter" id="ch-prologue">
+  <canvas class="chapter-canvas" id="prologue-canvas"></canvas>
+
+  <div class="chapter-intro">
+    <div class="chapter-num">CHAPTER 01</div>
+    <div class="chapter-period">1950 — 2024 — 2100</div>
+    <div class="chapter-title">The Long<br><span class="text-red">Decline</span></div>
+    <div class="chapter-summary">
+      The human story is, for the first time in recorded history, a story about fewer people choosing to begin it. This is the chronicle of how the world stopped replacing itself — and why the silence in empty cradles is louder than any alarm.
+    </div>
+  </div>
+
+  <!-- GLOBAL TFR TIMELINE -->
+  <div class="content-block">
+    <div class="data-card">
+      <div class="data-card-title">GLOBAL FERTILITY RATE — HISTORICAL RECORD</div>
+      <canvas id="global-tfr-chart" width="100%" height="120" style="width:100%;display:block;"></canvas>
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:7px;color:var(--dim);margin-top:8px;padding:0 4px;">
+        <span>1950</span><span>1960</span><span>1970</span><span>1980</span><span>1990</span><span>2000</span><span>2010</span><span>2024</span>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-pill">
+        <div class="stat-pill-val" style="color:#00FF88">5.05</div>
+        <div class="stat-pill-label">GLOBAL TFR 1963</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-pill-val" style="color:var(--red)">2.30</div>
+        <div class="stat-pill-label">GLOBAL TFR 2024</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-pill-val" style="color:var(--dim)">1.8?</div>
+        <div class="stat-pill-label">PROJECTED 2050</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIMELINE STRIP -->
+  <div style="padding:0 24px 8px;font-family:var(--font-mono);font-size:8px;letter-spacing:2px;color:var(--dim);">KEY INFLECTION POINTS — SCROLL →</div>
+  <div class="timeline-strip">
+    <div class="timeline-node">
+      <div class="timeline-dot" style="border-color:#00FF88;background:rgba(0,255,136,0.1);"></div>
+      <div class="timeline-year">1963</div>
+      <div class="timeline-tfr" style="color:#00FF88">5.05</div>
+      <div class="timeline-event">Global TFR peak. Baby boom era.</div>
+    </div>
+    <div class="timeline-node">
+      <div class="timeline-dot" style="border-color:#FFD700;"></div>
+      <div class="timeline-year">1974</div>
+      <div class="timeline-tfr" style="color:#FFD700">3.85</div>
+      <div class="timeline-event">Japan crosses below replacement.</div>
+    </div>
+    <div class="timeline-node">
+      <div class="timeline-dot" style="border-color:#FF8C00;"></div>
+      <div class="timeline-year">1980</div>
+      <div class="timeline-tfr" style="color:#FF8C00">3.59</div>
+      <div class="timeline-event">China One-Child Policy begins.</div>
+    </div>
+    <div class="timeline-node">
+      <div class="timeline-dot" style="border-color:#FF5500;"></div>
+      <div class="timeline-year">1990</div>
+      <div class="timeline-tfr" style="color:#FF5500">3.04</div>
+      <div class="timeline-event">Soviet collapse. Eastern Europe begins fall.</div>
+    </div>
+    <div class="timeline-node">
+      <div class="timeline-dot" style="border-color:#FF2040;"></div>
+      <div class="timeline-year">1999</div>
+      <div class="timeline-tfr" style="color:#FF2040">2.67</div>
+      <div class="timeline-event">Russia TFR hits 1.16. Crisis declared.</div>
+    </div>
+    <div class="timeline-node">
+      <div class="timeline-dot" style="border-color:#FF2040;"></div>
+      <div class="timeline-year">2010</div>
+      <div class="timeline-tfr" style="color:#FF2040">2.52</div>
+      <div class="timeline-event">Japan population starts absolute decline.</div>
+    </div>
+    <div class="timeline-node">
+      <div class="timeline-dot" style="border-color:#FF0011;"></div>
+      <div class="timeline-year">2015</div>
+      <div class="timeline-tfr" style="color:#FF0011">2.45</div>
+      <div class="timeline-event">China ends one-child policy. Too late.</div>
+    </div>
+    <div class="timeline-node">
+      <div class="timeline-dot" style="border-color:#FF0011;background:rgba(255,0,17,0.2);"></div>
+      <div class="timeline-year">2023</div>
+      <div class="timeline-tfr" style="color:#FF0011">2.30</div>
+      <div class="timeline-event">S.Korea: 0.72. Lowest in human history.</div>
+    </div>
+  </div>
+
+  <div class="section-divider"></div>
+  <div class="content-block">
+    <p class="body-text">
+      In 1963, the average woman on Earth had <strong>5.05 children</strong>. Today that number is <strong>2.30</strong> — and falling. The replacement rate is 2.1. Seventeen nations are already at or below 1.4. Three are below 1.0. This is not a future problem. <span class="alarm">The collapse is already underway.</span>
+    </p>
+    <p class="body-text">
+      What is most alarming is not the speed of the decline — it is the <strong>silence surrounding it</strong>. The most consequential demographic shift in human history is happening in plain sight, reported in academic papers, footnoted in policy briefs, and entirely absent from the consciousness of ordinary people who are living it.
+    </p>
+    <p class="body-text">
+      This Chronicle exists to end that silence. One chapter at a time. One country at a time. One decision — and its consequences — at a time.
+    </p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     CH 2: CHINA
+══════════════════════════════════ -->
+<section class="chapter" id="ch-china">
+  <div class="china-atmosphere"></div>
+
+  <!-- FALLING NUMBERS RAIN -->
+  <div class="china-rain" id="china-rain"></div>
+
+  <div class="china-hero-text">
+    <div class="china-year-stamp">1980</div>
+    <div class="china-mandate">STATE DECREE · PEOPLE'S REPUBLIC</div>
+    <div class="china-main-title">ONE CHILD.<br>ONE DECISION.<br>PERMANENT DAMAGE.</div>
+    <div class="china-subtitle">THE PEOPLE'S REPUBLIC OF CHINA · ONE-CHILD POLICY · 1980–2015</div>
+  </div>
+
+  <div class="abortion-counter">
+    <div class="abortion-counter-num">336,000,000</div>
+    <div class="abortion-counter-label">ESTIMATED ABORTIONS PERFORMED · 1980–2015</div>
+    <div class="abortion-counter-context">
+      More than the entire population of the United States. These were not all voluntary. State-administered enforcement included fines, forced sterilisations, and coerced late-term terminations — often carried out by local Communist Party cadres.
+    </div>
+  </div>
+
+  <div class="policy-timeline">
+    <div class="policy-event">
+      <div class="policy-year-badge">1980</div>
+      <div class="policy-content">
+        <div class="policy-label">MANDATE BEGINS</div>
+        <div class="policy-desc">The Chinese Communist Party formally adopts the One-Child Policy. Urban couples restricted to one child. Rural families sometimes permitted a second if the first is a girl. Enforcement mechanisms include financial penalties up to 10x annual income.</div>
+      </div>
+    </div>
+    <div class="policy-event">
+      <div class="policy-year-badge">1983</div>
+      <div class="policy-content">
+        <div class="policy-label">MASS STERILISATION CAMPAIGN</div>
+        <div class="policy-desc"><strong>Peak enforcement year.</strong> An estimated 20 million sterilisations performed — many involuntary. Female infanticide increases as families with one permitted birth choose sons. The gender ratio begins its catastrophic distortion: 120 boys born per 100 girls.</div>
+      </div>
+    </div>
+    <div class="policy-event">
+      <div class="policy-year-badge">1990s</div>
+      <div class="policy-content">
+        <div class="policy-label">THE MISSING GENERATION</div>
+        <div class="policy-desc">Estimates suggest <strong>30–40 million "missing women"</strong> — girls aborted, killed at birth, or unregistered in census data due to son preference. This cohort void will echo through demographics for 70+ years.</div>
+      </div>
+    </div>
+    <div class="policy-event">
+      <div class="policy-year-badge">2011</div>
+      <div class="policy-content">
+        <div class="policy-label">WORKING-AGE POPULATION PEAKS</div>
+        <div class="policy-desc">China's working-age population reaches its maximum. The demographic dividend ends. From this point, every year sees more retirees entering the pension system than young workers entering the labour force. The arithmetic of collapse is locked in.</div>
+      </div>
+    </div>
+    <div class="policy-event">
+      <div class="policy-year-badge">2015</div>
+      <div class="policy-content">
+        <div class="policy-label">POLICY ABANDONED — TOO LATE</div>
+        <div class="policy-desc">The two-child policy is introduced. Then three-child in 2021. Then unlimited. <strong>The TFR does not recover.</strong> A generation raised as only children — in a culture that normalised small families — does not suddenly want three children. The cultural rewiring is permanent.</div>
+      </div>
+    </div>
+    <div class="policy-event">
+      <div class="policy-year-badge">2024</div>
+      <div class="policy-content">
+        <div class="policy-label">THE BILL COMES DUE</div>
+        <div class="policy-desc">China's TFR: approximately <strong style="color:#FF0820">1.09</strong>. Population: declining. GDP growth slowing. The world's largest military faces its first serious structural recruitment pressure. By 2050, China's elderly population will outnumber its working population. The one decision of 1980 is now the national crisis of 2040.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tfr-collapse-chart">
+    <div class="data-card">
+      <div class="data-card-title">CHINA TFR TRAJECTORY — THE IRREVERSIBLE FALL</div>
+      <canvas id="china-chart" width="100%" height="110" style="width:100%;display:block;"></canvas>
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:7px;color:var(--dim);margin-top:6px;padding:0 4px;">
+        <span>1960</span><span>1970</span><span>1980↓</span><span>1990</span><span>2000</span><span>2010</span><span>2015↑</span><span>2024</span>
+      </div>
+      <div style="font-family:var(--font-mono);font-size:7px;color:rgba(255,0,20,0.4);margin-top:6px;text-align:center;letter-spacing:2px;">↓ POLICY BEGINS · ↑ POLICY ENDS · DECLINE CONTINUES REGARDLESS</div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <p class="body-text">
+      The Chinese state believed it could engineer a population with the same precision it built infrastructure. It could not. <strong>Biology and culture do not respond to five-year plans.</strong> What it did engineer was a population that — 35 years after the policy was abandoned — has internalised the one-child norm so deeply that no incentive program can undo it.
+    </p>
+    <p class="body-text">
+      China is now racing against its own demographic clock. It must achieve technological supremacy and economic transition before its labour force becomes too small and too old to sustain either. <span class="alarm">Whether it wins that race will determine the geopolitical order of the 21st century.</span>
+    </p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     CH 3: JAPAN
+══════════════════════════════════ -->
+<section class="chapter" id="ch-japan">
+  <div class="japan-atmosphere"></div>
+
+  <div class="chapter-intro">
+    <div class="chapter-num">CHAPTER 03</div>
+    <div class="chapter-period">1974 — PRESENT — 2070</div>
+    <div class="chapter-title">Japan:<br>The <span class="text-red">Twilight</span><br>Nation</div>
+    <div class="chapter-summary">
+      Japan is the world's most complete case study in demographic ageing. It crossed below replacement in 1974 and never came back. What followed is a 50-year laboratory experiment in what an advanced economy looks like as it slowly empties out.
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="stat-row">
+      <div class="stat-pill">
+        <div class="stat-pill-val" style="color:var(--red)">1.20</div>
+        <div class="stat-pill-label">TFR 2024</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-pill-val" style="color:#FF8C00">49.1</div>
+        <div class="stat-pill-label">MEDIAN AGE</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-pill-val" style="color:var(--red)">29%</div>
+        <div class="stat-pill-label">OVER 65</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-pill-val" style="color:var(--blue)">11%</div>
+        <div class="stat-pill-label">UNDER 15</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AGE PYRAMID -->
+  <div class="age-pyramid-wrap">
+    <div class="pyramid-title">JAPAN POPULATION PYRAMID — 2024 (INVERTED)</div>
+    <div id="japan-pyramid"></div>
+    <div style="display:flex;justify-content:center;gap:20px;margin-top:8px;">
+      <div style="display:flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:7px;color:var(--dim);">
+        <div style="width:10px;height:4px;background:var(--blue);border-radius:2px;"></div>MALE
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:7px;color:var(--dim);">
+        <div style="width:10px;height:4px;background:rgba(255,30,100,0.6);border-radius:2px;"></div>FEMALE
+      </div>
+    </div>
+  </div>
+
+  <!-- DIAPER COMPARISON -->
+  <div class="diaper-comparison">
+    <div class="diaper-comparison-title">JAPAN — DIAPER MARKET PARADOX — 2024</div>
+    <div class="diaper-row">
+      <div class="diaper-icon">👶</div>
+      <div class="diaper-bar-wrap">
+        <div class="diaper-bar-label" style="color:var(--blue)">BABY DIAPERS SOLD / YEAR</div>
+        <div class="diaper-bar-track">
+          <div class="diaper-bar-fill" style="width:38%;background:var(--blue);box-shadow:0 0 6px var(--blue)"></div>
+        </div>
+      </div>
+      <div class="diaper-val" style="color:var(--blue)">3.2B</div>
+    </div>
+    <div class="diaper-row">
+      <div class="diaper-icon">🧓</div>
+      <div class="diaper-bar-wrap">
+        <div class="diaper-bar-label" style="color:var(--red)">ADULT INCONTINENCE SOLD / YEAR</div>
+        <div class="diaper-bar-track">
+          <div class="diaper-bar-fill" style="width:100%;background:var(--red);box-shadow:0 0 6px var(--red)"></div>
+        </div>
+      </div>
+      <div class="diaper-val" style="color:var(--red)">8.4B</div>
+    </div>
+    <div style="font-family:var(--font-mono);font-size:8px;color:var(--dim);margin-top:10px;letter-spacing:1px;">
+      Japan has sold more adult incontinence products than baby products every year since 2011. This is not a market curiosity. It is a demographic fact rendered in consumer data.
+    </div>
+  </div>
+
+  <div class="content-block">
+    <p class="body-text">
+      Japan has spent over <strong>$20 billion USD</strong> in pronatalist policies across multiple government programs. Dating subsidies, fertility treatment funding, childcare expansion, parental leave mandates. The TFR has <span class="alarm">continued to fall every year</span>. The fundamental problem is not the absence of support — it is the presence of an economy that makes parenthood a rational act of financial self-destruction.
+    </p>
+    <p class="body-text">
+      In Tokyo, the average cost of a private education path from kindergarten to university exceeds ¥20 million. The average starting salary for a university graduate is ¥240,000 per month. <strong>The mathematics simply do not work.</strong> Young Japanese couples are not failing to love children — they are choosing survival.
+    </p>
+    <p class="body-text">
+      By 2050, Japan's population is projected to fall from 124 million to under 100 million. Its Self-Defence Force already struggles with recruitment targets. Its pension system depends on an ever-shrinking base of working-age contributors supporting an ever-growing pool of retirees. <span class="alarm">Japan is not in decline. Japan is in the advanced stages of structural collapse — and it is happening in complete order and silence.</span>
+    </p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     CH 4: SOUTH KOREA
+══════════════════════════════════ -->
+<section class="chapter" id="ch-korea">
+  <div class="korea-zero">0.72</div>
+
+  <div class="chapter-intro">
+    <div class="chapter-num">CHAPTER 04</div>
+    <div class="chapter-period">2002 — PRESENT — TERMINUS</div>
+    <div class="chapter-title">South Korea:<br><span class="text-red">The End</span><br>Point</div>
+    <div class="chapter-summary">
+      South Korea has achieved what no nation in recorded history has ever achieved: a TFR of 0.72. Not a crisis. Not a warning. A structural endpoint — the place all declining nations are heading — arrived early, in full view, with $200 billion spent attempting to stop it.
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="data-card" style="border-color:rgba(255,0,17,0.3);background:rgba(10,2,4,0.95);">
+      <div class="data-card-title" style="color:rgba(255,0,17,0.5)">THE RECORD — SOUTH KOREA TFR 2023</div>
+      <div style="text-align:center;padding:16px 0;">
+        <div style="font-family:var(--font-mono);font-size:64px;font-weight:900;color:#FF0011;text-shadow:0 0 40px rgba(255,0,17,0.6),0 0 80px rgba(255,0,17,0.2);line-height:1;animation:counterGlow 2s ease-in-out infinite;">0.72</div>
+        <div style="font-family:var(--font-mono);font-size:8px;letter-spacing:3px;color:rgba(255,0,17,0.4);margin-top:8px;">TOTAL FERTILITY RATE · LOWEST EVER RECORDED BY ANY NATION</div>
+      </div>
+      <div style="font-size:10px;color:rgba(160,60,80,0.7);text-align:center;line-height:1.6;border-top:1px solid rgba(255,0,17,0.1);padding-top:12px;">
+        At 0.72, every generation of South Koreans is 66% smaller than the last. Without immigration of a scale the country has never considered, the population halves within 40 years.
+      </div>
+    </div>
+  </div>
+
+  <!-- CULTURAL TERMS -->
+  <div class="generational-terms">
+    <div style="font-family:var(--font-mono);font-size:8px;letter-spacing:2px;color:var(--dim);margin-bottom:12px;">SOUTH KOREAN CULTURAL RESPONSES TO THE COST OF LIVING</div>
+    <div class="term-card">
+      <div class="term-korean">삼포세대</div>
+      <div class="term-romanized">SAMPO SEDAE — "THREE GIVING-UP GENERATION"</div>
+      <div class="term-meaning">Young Koreans who have given up on dating, marriage, and children — the three foundations of traditional adult life — as economically unattainable given housing costs, education debt, and career pressures.</div>
+    </div>
+    <div class="term-card">
+      <div class="term-korean">오포세대</div>
+      <div class="term-romanized">OPO SEDAE — "FIVE GIVING-UP GENERATION"</div>
+      <div class="term-meaning">Expands sampo to include giving up on employment stability and home ownership. A growing cohort who have rationally concluded that the South Korean socioeconomic promise is permanently inaccessible.</div>
+    </div>
+    <div class="term-card">
+      <div class="term-korean">N포세대</div>
+      <div class="term-romanized">N-PO SEDAE — "N THINGS GIVING-UP GENERATION"</div>
+      <div class="term-meaning">The open-ended version. Whatever number N represents — it is whatever the next generation of Koreans adds to the list of things they have decided not to attempt. Hope itself is the latest entry.</div>
+    </div>
+  </div>
+
+  <!-- COST COMPARISON -->
+  <div class="cost-comparison">
+    <div class="cost-title">ANNUAL COST OF RAISING ONE CHILD — SEOUL, SOUTH KOREA</div>
+    <div class="cost-row">
+      <div class="cost-item-label">Private tutoring (hagwon) — average</div>
+      <div class="cost-item-val">₩18M / yr</div>
+    </div>
+    <div class="cost-row">
+      <div class="cost-item-label">Childcare (0–5 years, private)</div>
+      <div class="cost-item-val">₩12M / yr</div>
+    </div>
+    <div class="cost-row">
+      <div class="cost-item-label">University tuition (4 years)</div>
+      <div class="cost-item-val">₩40M total</div>
+    </div>
+    <div class="cost-row">
+      <div class="cost-item-label">Housing (Seoul, 2BR apartment)</div>
+      <div class="cost-item-val">₩800M avg</div>
+    </div>
+    <div class="cost-row" style="border-bottom:none;">
+      <div class="cost-item-label" style="color:var(--prime);font-weight:600;">Median annual household income</div>
+      <div class="cost-item-val" style="color:var(--gold)">₩62M</div>
+    </div>
+  </div>
+
+  <div class="spend-chart">
+    <div class="data-card">
+      <div class="data-card-title">GOVERNMENT PRONATALIST SPENDING vs. TFR OUTCOME — SOUTH KOREA</div>
+      <canvas id="korea-chart" width="100%" height="120" style="width:100%;display:block;"></canvas>
+      <div style="font-family:var(--font-mono);font-size:8px;color:rgba(255,0,17,0.5);text-align:center;margin-top:8px;letter-spacing:1px;">
+        $200B+ SPENT SINCE 2006 · TFR FELL EVERY SINGLE YEAR
+      </div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <p class="body-text">
+      The South Korean government has not failed for lack of trying. It has tried harder than any government in history. The conclusion is not that the government needs to spend more. <strong>The conclusion is that no amount of money addresses the structural reality that having a child in a high-cost, high-pressure society is an act of voluntary economic self-harm.</strong>
+    </p>
+    <p class="body-text">
+      Until the cost structure itself changes — housing, education, employment security, time — the incentives remain inverted. Cash payments are a band-aid on a systemic wound. <span class="alarm">South Korea is not a cautionary tale. It is a preview.</span>
+    </p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     CH 5: RUSSIA
+══════════════════════════════════ -->
+<section class="chapter" id="ch-russia">
+  <div class="chapter-intro">
+    <div class="chapter-num">CHAPTER 05</div>
+    <div class="chapter-period">1990 — 2024</div>
+    <div class="chapter-title">Russia:<br>The <span class="text-red">Wrong</span><br>Battle</div>
+    <div class="chapter-summary">
+      Russia's response to its fertility crisis was the most coercive and creative in the developed world: cash payments, propaganda campaigns, "conception holidays," and — reportedly — plans to cut internet access at night. None of it worked. Because none of it addressed the actual problem.
+    </div>
+  </div>
+
+  <!-- THE BLACKOUT CARD -->
+  <div class="blackout-card">
+    <div class="blackout-label">STATE STRATEGY — CLASSIFIED RATIONALE</div>
+    <div class="blackout-title">"Turn off the lights.<br>What else are they going to do?"</div>
+    <div class="blackout-body">
+      Reports emerged in Russian regional government discussions of proposals to cut electrical power and internet connectivity during evening hours in rural areas — explicitly to promote "traditional family behaviour." The policy was never formally enacted nationally, but its logic was sincere: <strong>if the environment is dark and the phone doesn't work, perhaps couples will turn to each other.</strong>
+      <br><br>
+      This is the level of desperation behind a government that has spent billions on direct cash incentives and watched the TFR fall anyway. Not out of malice — out of complete misunderstanding of what the problem actually is.
+    </div>
+  </div>
+
+  <!-- POLICY SCORES -->
+  <div class="policy-score-card">
+    <div class="policy-score-title">RUSSIA'S PRONATALIST POLICY SCORECARD — EFFECTIVENESS RATING</div>
+    <div class="policy-score-item">
+      <div class="policy-score-label"><span>Maternity Capital (cash bonus)</span><span style="color:#FFD700">12% effective</span></div>
+      <div class="policy-score-bar-track"><div class="policy-score-bar-fill" style="width:12%;background:var(--gold);"></div></div>
+    </div>
+    <div class="policy-score-item">
+      <div class="policy-score-label"><span>Day of Conception holiday</span><span style="color:var(--red)">2% effective</span></div>
+      <div class="policy-score-bar-track"><div class="policy-score-bar-fill" style="width:2%;background:var(--red);"></div></div>
+    </div>
+    <div class="policy-score-item">
+      <div class="policy-score-label"><span>State media pro-family campaigns</span><span style="color:var(--red)">3% effective</span></div>
+      <div class="policy-score-bar-track"><div class="policy-score-bar-fill" style="width:3%;background:var(--red);"></div></div>
+    </div>
+    <div class="policy-score-item">
+      <div class="policy-score-label"><span>Childcare infrastructure</span><span style="color:#FF8C00">22% effective</span></div>
+      <div class="policy-score-bar-track"><div class="policy-score-bar-fill" style="width:22%;background:var(--s-warning,#FF8C00);"></div></div>
+    </div>
+    <div class="policy-score-item" style="margin-bottom:0;">
+      <div class="policy-score-label"><span>Military conscription effect (net negative)</span><span style="color:var(--red)">-18% TFR impact</span></div>
+      <div class="policy-score-bar-track"><div class="policy-score-bar-fill" style="width:18%;background:rgba(255,0,0,0.3);"></div></div>
+    </div>
+    <div style="font-family:var(--font-mono);font-size:7px;color:var(--dim);margin-top:12px;letter-spacing:1px;">ASSESSMENT MODEL BASED ON PUBLISHED DEMOGRAPHIC DATA 2006–2024. EFFECTIVENESS = MEASURABLE TFR CONTRIBUTION.</div>
+  </div>
+
+  <div class="content-block">
+    <p class="body-text">
+      Russia's war in Ukraine has added a catastrophic demographic layer on top of a structural crisis that predated it. Estimates suggest <strong>200,000–350,000 military deaths and permanent casualties</strong> by 2024 — drawn almost entirely from the 20–40 male age cohort that would be forming families. An additional 500,000–900,000 young, educated Russians fled the country following mobilisation orders.
+    </p>
+    <p class="body-text">
+      Russia's TFR in 2024: approximately <strong>1.42</strong>. Down from 1.78 in 2015. The war is not the cause of the crisis — it is an accelerant poured onto an already burning structure. <span class="alarm">Russia is fighting a demographic war it began losing in 1992, with weapons designed to fight a different war entirely.</span>
+    </p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     CH 6: THE SYSTEM
+══════════════════════════════════ -->
+<section class="chapter" id="ch-system">
+  <div class="chapter-intro">
+    <div class="chapter-num">CHAPTER 06</div>
+    <div class="chapter-period">STRUCTURAL ANALYSIS</div>
+    <div class="chapter-title">The System<br>Was Never<br><span class="text-red">Built for This</span></div>
+    <div class="chapter-summary">
+      Every country covered in this Chronicle tried to fix fertility with surface-level interventions. None addressed the root. Because the root is the economic architecture itself — and the architecture serves interests that benefit from it remaining unchanged.
+    </div>
+  </div>
+
+  <!-- ORACLE VOICE -->
+  <div class="oracle-voice">
+    <div class="oracle-label">NATALIS INTELLIGENCE — UNFILTERED ANALYSIS</div>
+    <div class="oracle-text">
+      "The global economic system was not designed with human reproduction as a variable to optimise for. It was designed — through centuries of industrial capitalism — to extract maximum productivity from individuals during their peak working years. Children, families, and the time required to raise them represent <strong>friction in that extraction process</strong>.
+      <br><br>
+      What we are witnessing in falling fertility rates is not a failure of human instinct. It is the rational response of rational agents to a system that makes parenthood economically irrational. The oppressed may not be able to name the mechanism — <strong>but they feel its weight precisely</strong>. They know something is wrong. They know the numbers don't work. They have calculated — correctly — that they cannot afford the life the system promised them and a child simultaneously.
+      <br><br>
+      The solution, therefore, cannot be a subsidy. It cannot be a holiday. It cannot be a lights-off mandate. <strong>The solution requires reconstructing the foundational cost architecture of advanced society.</strong> Housing. Time. Education. Healthcare. The very inputs that capital has made artificially scarce to maintain leverage over labour.
+      <br><br>
+      Whether the people who control those inputs will choose to change them — that is the actual question. And the honest answer is: <strong class='gold'>they will not, unless the alternative is worse for them than the cure.</strong>"
+    </div>
+  </div>
+
+  <!-- WAGE VS COST CHART -->
+  <div class="wage-chart">
+    <div class="data-card">
+      <div class="data-card-title">WAGE GROWTH vs. COST OF RAISING CHILD — G7 NATIONS (INDEXED 1980 = 100)</div>
+      <canvas id="wage-chart" width="100%" height="120" style="width:100%;display:block;"></canvas>
+      <div style="display:flex;gap:16px;margin-top:10px;padding:0 4px;">
+        <div style="display:flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:7px;color:var(--dim);">
+          <div style="width:12px;height:2px;background:var(--blue);"></div>REAL WAGE INDEX
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:7px;color:var(--dim);">
+          <div style="width:12px;height:2px;background:var(--red);"></div>CHILD-RAISING COST INDEX
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EQUATION CARD -->
+  <div class="equation-card">
+    <div style="font-family:var(--font-mono);font-size:8px;letter-spacing:2px;color:var(--dim);margin-bottom:16px;">THE FERTILITY EQUATION</div>
+    <div class="equation">
+      <span class="gold">HOUSING COST × EDUCATION COST × CHILDCARE COST</span>
+      <br><span class="op">DIVIDED BY</span><br>
+      <span style="color:var(--blue)">STAGNANT REAL WAGES + CAREER OPPORTUNITY COST</span>
+      <br><span class="op">EQUALS</span>
+      <span class="result">RATIONAL DECISION NOT TO REPRODUCE</span>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <p class="body-text">
+      Every government that has tried to solve this problem has tried to change the numerator slightly while leaving the denominator completely intact. <strong>They offer €1,000 in a system where raising a child costs €300,000.</strong> They offer three months of parental leave in a system where a three-year career gap costs women €200,000 in lifetime earnings.
+    </p>
+    <p class="body-text">
+      The arithmetic is not complex. The political will to address it is. Because the people who benefit most from expensive housing, expensive education, and cheap — or unpaid — care work are precisely the people with the most influence over policy.
+    </p>
+    <p class="body-text">
+      NATALIS draws no political conclusion from this. It draws only the conclusion that <span class="alarm">the current system is mathematically incompatible with population replacement</span> — and that the evidence of 50 years and dozens of failed national experiments confirms this with the reliability of a physical law.
+    </p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     CH 7: AFRICA
+══════════════════════════════════ -->
+<section class="chapter" id="ch-africa">
+  <div class="chapter-intro">
+    <div class="chapter-num">CHAPTER 07</div>
+    <div class="chapter-period">NOW — 2100</div>
+    <div class="chapter-title">Africa:<br>The <span class="text-gold">Other</span><br>Crisis</div>
+    <div class="chapter-summary">
+      While the developed world empties, Africa grows. By 2100, Africa will hold nearly 4 billion people — more than the entire world in 1970. This is not simply a story of abundance. It is a story about what happens when population growth outpaces the infrastructure, institutions, and resources needed to sustain it.
+    </div>
+  </div>
+
+  <div class="region-cards">
+    <div class="region-card">
+      <div class="region-name" style="color:#00E5FF">West Africa</div>
+      <div class="region-stats-row">
+        <div class="region-stat">
+          <div class="region-stat-val" style="color:#FF00CC">5.14</div>
+          <div class="region-stat-key">AVG TFR</div>
+        </div>
+        <div class="region-stat">
+          <div class="region-stat-val" style="color:#00E5FF">460M</div>
+          <div class="region-stat-key">POPULATION 2024</div>
+        </div>
+        <div class="region-stat">
+          <div class="region-stat-val" style="color:#FFD700">1.5B</div>
+          <div class="region-stat-key">PROJECTED 2100</div>
+        </div>
+      </div>
+      <div class="region-body">Nigeria alone is projected to overtake the United States in total population by 2050. Niger, with a TFR of 6.73 and 15% arable land, will triple its population by 2100. West Africa faces the paradox of extreme demographic vitality in a context of limited carrying capacity.</div>
+    </div>
+
+    <div class="region-card">
+      <div class="region-name" style="color:#00E5FF">East Africa</div>
+      <div class="region-stats-row">
+        <div class="region-stat">
+          <div class="region-stat-val" style="color:#FF00CC">4.10</div>
+          <div class="region-stat-key">AVG TFR</div>
+        </div>
+        <div class="region-stat">
+          <div class="region-stat-val" style="color:#00E5FF">520M</div>
+          <div class="region-stat-key">POPULATION 2024</div>
+        </div>
+        <div class="region-stat">
+          <div class="region-stat-val" style="color:#FFD700">1.7B</div>
+          <div class="region-stat-key">PROJECTED 2100</div>
+        </div>
+      </div>
+      <div class="region-body">Ethiopia will likely surpass 250 million people. Kenya, experiencing one of Africa's fastest TFR declines (8.1 in 1975 → 3.4 today), is a model for what managed demographic transition can look like — with women's education as the primary driver.</div>
+    </div>
+
+    <div class="region-card">
+      <div class="region-name" style="color:#00E5FF">North Africa</div>
+      <div class="region-stats-row">
+        <div class="region-stat">
+          <div class="region-stat-val" style="color:#FF8C00">2.65</div>
+          <div class="region-stat-key">AVG TFR</div>
+        </div>
+        <div class="region-stat">
+          <div class="region-stat-val" style="color:#00E5FF">255M</div>
+          <div class="region-stat-key">POPULATION 2024</div>
+        </div>
+        <div class="region-stat">
+          <div class="region-stat-val" style="color:#FFD700">470M</div>
+          <div class="region-stat-key">PROJECTED 2100</div>
+        </div>
+      </div>
+      <div class="region-body">North Africa is the continent's most advanced in demographic transition. Egypt's TFR has fallen from 7.0 in 1960 to 2.85. Urban Morocco sits below 2.0. The region demonstrates that the European fertility pattern is not culturally exclusive — it follows economic development.</div>
+    </div>
+
+    <div class="region-card">
+      <div class="region-name" style="color:#00E5FF">Southern Africa</div>
+      <div class="region-stats-row">
+        <div class="region-stat">
+          <div class="region-stat-val" style="color:#FFD700">2.40</div>
+          <div class="region-stat-key">AVG TFR</div>
+        </div>
+        <div class="region-stat">
+          <div class="region-stat-val" style="color:#00E5FF">73M</div>
+          <div class="region-stat-key">POPULATION 2024</div>
+        </div>
+        <div class="region-stat">
+          <div class="region-stat-val" style="color:#FFD700">120M</div>
+          <div class="region-stat-key">PROJECTED 2100</div>
+        </div>
+      </div>
+      <div class="region-body">South Africa's TFR (2.33) is already near replacement — the first African nation to approach this level without a crisis. However, extreme inequality, unemployment at 32%, and post-apartheid structural poverty complicate the picture significantly.</div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <p class="body-text">
+      The relationship between fertility and development is one of the most reliably documented patterns in demography: <strong>as female education increases, as urbanisation rises, as child mortality falls — TFR falls in tandem.</strong> Africa is not exempt from this pattern. It is simply earlier in the curve.
+    </p>
+    <p class="body-text">
+      The critical variable is speed. If Africa's demographic transition happens <em>fast</em> — driven by education investment, female economic participation, and infrastructure — the continent could achieve a demographic dividend: a large young working-age population driving economic growth. <span class="alarm">If the transition is slow, the alternative is resource overshoot, political instability, and mass migration pressure on the rest of the world.</span>
+    </p>
+    <p class="body-text">
+      Africa's fertility story is not the same story as Europe's or East Asia's. But <strong>it leads to the same conclusions about what drives the choices people make about children: economics, opportunity, and cost.</strong>
+    </p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     CH 8: VERDICT
+══════════════════════════════════ -->
+<section class="chapter" id="ch-verdict">
+  <div class="verdict-text">
+    <div class="chapter-num z2" style="position:relative;">CHAPTER 08 — FINAL</div>
+    <div class="chapter-title" style="margin-bottom:24px;">The Verdict</div>
+
+    <div class="verdict-quote">
+      "No civilisation in history has willingly chosen not to continue itself. But no civilisation in history has ever made continuing itself this expensive."
+    </div>
+
+    <p class="verdict-body">
+      The Chronicle ends here — not because the story ends, but because what remains to be said is not history. It is the future. And the future is not written yet.
+    </p>
+    <p class="verdict-body">
+      What we know, with the confidence of a physical law, is this: <strong>a TFR below 2.1 means a population that is shrinking.</strong> A TFR below 1.5 means a population that is ageing faster than it can adapt. A TFR below 1.0 means a civilisation in structural free-fall. These are not political positions. They are arithmetic.
+    </p>
+    <p class="verdict-body">
+      What we also know is that <strong>every intervention attempted so far has operated at the wrong level</strong>. Cash payments, propaganda, blackouts, conception holidays — all of them address symptoms while leaving the cause untouched. The cause is an economic system that has made human reproduction irrational for the people it most needs to reproduce.
+    </p>
+    <p class="verdict-body">
+      <span class="red">NATALIS does not tell you what to choose. It tells you what the data says about where every current choice leads.</span> The simulation is running — whether you interact with it or not. The numbers are changing — whether you watch them or not. And the consequences are accumulating — whether you are aware of them or not.
+    </p>
+    <p class="verdict-body">
+      <strong class="gold">The only question that remains is whether awareness — real, deep, unvarnished awareness — is enough to change anything. NATALIS exists to find out.</strong>
+    </p>
+  </div>
+
+  <!-- FOUNDER SECTION -->
+  <div class="founder-section">
+    <div style="font-family:var(--font-mono);font-size:8px;letter-spacing:3px;color:var(--dim);margin-bottom:16px;">PLATFORM ARCHITECT</div>
+    <div class="founder-row">
+      <div class="founder-avatar">
+        <img src="data:image/jpeg;base64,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" alt="Buhari Mohammed">
+      </div>
+      <div class="founder-meta">
+        <div class="founder-name-sm">BUHARI MOHAMMED</div>
+        <div class="founder-role-sm">FOUNDER · PROJECT DIRECTOR · NATALIS</div>
+        <div class="founder-note-sm">
+          Every layer of NATALIS — its architecture, its data strategy, its visual philosophy, its editorial voice — was conceived and directed by Buhari Mohammed. Lagos, Nigeria. A mind that believes data should be felt, not just read.
+        </div>
+        <div class="founder-contact-sm">
+          buharimohammed8705@gmail.com · +234 806 613 3483
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chronicle-footer">
+    <div class="footer-brand">NATALIS</div>
+    <div class="footer-sub">CHRONICLE · HISTORICAL INTELLIGENCE BUILD</div>
+    <div class="footer-credits">
+      BUHARI MOHAMMED © 2025 · LAGOS STATE, NIGERIA<br>
+      DATA SOURCES: UN WORLD POPULATION PROSPECTS 2024 · WORLD BANK · OECD · NATIONAL STATISTICS OFFICES
+    </div>
+  </div>
+
+</section>
+
+</main>
+
+<script>
+// ═══════════════════════════════════════════
+// NATALIS CHRONICLE — ENGINE
+// ═══════════════════════════════════════════
+
+/* ── SCROLL PROGRESS ── */
+window.addEventListener('scroll', () => {
+  const total = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = (window.scrollY / total) * 100;
+  document.getElementById('scroll-bar').style.width = pct + '%';
+
+  // Update chapter nav pips
+  const chapters = ['ch-prologue','ch-china','ch-japan','ch-korea','ch-russia','ch-system','ch-africa','ch-verdict'];
+  const pips = document.querySelectorAll('.chapter-nav-pip');
+  chapters.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= window.innerHeight * 0.5 && rect.bottom >= 0) {
+      pips.forEach(p => p.classList.remove('active'));
+      pips[i]?.classList.add('active');
+    }
+  });
+});
+
+/* ── CHINA RAIN ── */
+function initChinaRain() {
+  const container = document.getElementById('china-rain');
+  if (!container) return;
+  const chars = ['一', '止', '孩', '政', '策', '0', '1', '1980', '2015', '400M'];
+  for (let i = 0; i < 14; i++) {
+    const col = document.createElement('div');
+    col.className = 'rain-col';
+    col.style.left = (i * 7.5) + '%';
+    col.style.animationDuration = (8 + Math.random() * 12) + 's';
+    col.style.animationDelay = (-Math.random() * 10) + 's';
+    col.textContent = chars.filter((_,j) => j % 3 === i % 3).join(' ');
+    container.appendChild(col);
+  }
+}
+
+/* ── GLOBAL TFR CHART ── */
+function drawGlobalTFR() {
+  const canvas = document.getElementById('global-tfr-chart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth; const H = 120;
+  canvas.width = W; canvas.height = H;
+
+  const data = [
+    {year:1950, tfr:4.97}, {year:1955, tfr:4.96}, {year:1963, tfr:5.05},
+    {year:1970, tfr:4.70}, {year:1975, tfr:4.15}, {year:1980, tfr:3.59},
+    {year:1985, tfr:3.35}, {year:1990, tfr:3.04}, {year:1995, tfr:2.79},
+    {year:2000, tfr:2.67}, {year:2005, tfr:2.56}, {year:2010, tfr:2.52},
+    {year:2015, tfr:2.45}, {year:2020, tfr:2.38}, {year:2024, tfr:2.30},
+  ];
+
+  const pad = {l:30, r:10, t:10, b:20};
+  const minY = 1.5, maxY = 5.5;
+  const W2 = W - pad.l - pad.r; const H2 = H - pad.t - pad.b;
+
+  const xOf = d => pad.l + ((d.year - 1950) / 74) * W2;
+  const yOf = d => pad.t + (1 - (d.tfr - minY) / (maxY - minY)) * H2;
+
+  ctx.fillStyle = '#030810'; ctx.fillRect(0,0,W,H);
+
+  // Replacement line
+  const repY = pad.t + (1 - (2.1 - minY) / (maxY - minY)) * H2;
+  ctx.beginPath(); ctx.moveTo(pad.l, repY); ctx.lineTo(W - pad.r, repY);
+  ctx.strokeStyle = 'rgba(0,255,136,0.25)'; ctx.setLineDash([4,4]); ctx.lineWidth = 1; ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(0,255,136,0.4)'; ctx.font = '7px "Share Tech Mono"';
+  ctx.fillText('2.1', pad.l - 26, repY + 3);
+
+  // Area fill
+  ctx.beginPath();
+  ctx.moveTo(xOf(data[0]), H - pad.b);
+  data.forEach(d => ctx.lineTo(xOf(d), yOf(d)));
+  ctx.lineTo(xOf(data[data.length-1]), H - pad.b);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(0, pad.t, 0, H - pad.b);
+  grad.addColorStop(0, 'rgba(255,30,60,0.12)');
+  grad.addColorStop(1, 'rgba(255,30,60,0.01)');
+  ctx.fillStyle = grad; ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  data.forEach((d,i) => i === 0 ? ctx.moveTo(xOf(d), yOf(d)) : ctx.lineTo(xOf(d), yOf(d)));
+  ctx.strokeStyle = 'var(--red, #FF1E3C)'; ctx.lineWidth = 2;
+  ctx.shadowColor = '#FF1E3C'; ctx.shadowBlur = 6;
+  ctx.stroke(); ctx.shadowBlur = 0;
+
+  // Points
+  data.forEach(d => {
+    ctx.beginPath(); ctx.arc(xOf(d), yOf(d), 2.5, 0, Math.PI*2);
+    ctx.fillStyle = '#FF1E3C'; ctx.shadowColor = '#FF1E3C'; ctx.shadowBlur = 5;
+    ctx.fill(); ctx.shadowBlur = 0;
+  });
+
+  // Y labels
+  [2,3,4,5].forEach(v => {
+    const y = pad.t + (1 - (v - minY)/(maxY - minY)) * H2;
+    ctx.fillStyle = 'rgba(100,120,150,0.5)'; ctx.font = '7px "Share Tech Mono"';
+    ctx.fillText(v.toFixed(0), pad.l - 18, y + 3);
+  });
+}
+
+/* ── CHINA TFR CHART ── */
+function drawChinaChart() {
+  const canvas = document.getElementById('china-chart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth; const H = 110;
+  canvas.width = W; canvas.height = H;
+
+  const data = [
+    {year:1960, tfr:5.7, ev:''},
+    {year:1965, tfr:6.0, ev:''},
+    {year:1970, tfr:5.8, ev:''},
+    {year:1975, tfr:3.6, ev:''},
+    {year:1980, tfr:2.8, ev:'POLICY'},
+    {year:1985, tfr:2.6, ev:''},
+    {year:1990, tfr:2.2, ev:''},
+    {year:1995, tfr:1.7, ev:''},
+    {year:2000, tfr:1.6, ev:''},
+    {year:2005, tfr:1.5, ev:''},
+    {year:2010, tfr:1.5, ev:''},
+    {year:2015, tfr:1.6, ev:'ENDS'},
+    {year:2020, tfr:1.28, ev:''},
+    {year:2024, tfr:1.09, ev:''},
+  ];
+  const pad = {l:30, r:10, t:12, b:20};
+  const minY = 0.5, maxY = 7;
+  const W2 = W-pad.l-pad.r; const H2 = H-pad.t-pad.b;
+  const xOf = d => pad.l + ((d.year - 1960)/64)*W2;
+  const yOf = d => pad.t + (1-(d.tfr-minY)/(maxY-minY))*H2;
+
+  ctx.fillStyle = '#0a0004'; ctx.fillRect(0,0,W,H);
+
+  // Events markers
+  data.filter(d => d.ev).forEach(d => {
+    const x = xOf(d);
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H-pad.b);
+    ctx.strokeStyle = 'rgba(255,0,20,0.3)'; ctx.setLineDash([2,3]); ctx.lineWidth = 1; ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(255,0,20,0.5)'; ctx.font = '7px "Share Tech Mono"';
+    ctx.fillText(d.ev, x+2, pad.t+8);
+  });
+
+  // Line gradient by time
+  const linGrad = ctx.createLinearGradient(xOf(data[0]), 0, xOf(data[data.length-1]), 0);
+  linGrad.addColorStop(0, 'rgba(0,255,136,0.7)');
+  linGrad.addColorStop(0.35, 'rgba(255,140,0,0.8)');
+  linGrad.addColorStop(1, 'rgba(255,0,20,1)');
+  ctx.beginPath();
+  data.forEach((d,i) => i===0 ? ctx.moveTo(xOf(d),yOf(d)) : ctx.lineTo(xOf(d),yOf(d)));
+  ctx.strokeStyle = linGrad; ctx.lineWidth = 2.5;
+  ctx.shadowColor = '#FF0020'; ctx.shadowBlur = 8;
+  ctx.stroke(); ctx.shadowBlur = 0;
+
+  // Final point
+  const last = data[data.length-1];
+  ctx.beginPath(); ctx.arc(xOf(last), yOf(last), 4, 0, Math.PI*2);
+  ctx.fillStyle = '#FF0020'; ctx.shadowColor = '#FF0020'; ctx.shadowBlur = 12;
+  ctx.fill(); ctx.shadowBlur = 0;
+  ctx.fillStyle = '#FF0020'; ctx.font = 'bold 9px "Share Tech Mono"';
+  ctx.fillText('1.09', xOf(last)-18, yOf(last)-8);
+
+  // Y axis
+  [1,2,3,4,5,6].forEach(v => {
+    const y = pad.t+(1-(v-minY)/(maxY-minY))*H2;
+    ctx.fillStyle = 'rgba(100,60,70,0.5)'; ctx.font = '7px "Share Tech Mono"';
+    ctx.fillText(v, pad.l-16, y+3);
+  });
+}
+
+/* ── JAPAN PYRAMID ── */
+function drawJapanPyramid() {
+  const container = document.getElementById('japan-pyramid');
+  if (!container) return;
+  const groups = [
+    {age:'75+', m:8.5, f:14.2},
+    {age:'65-74', m:11.8, f:13.1},
+    {age:'55-64', m:13.2, f:13.6},
+    {age:'45-54', m:14.0, f:14.0},
+    {age:'35-44', m:11.8, f:11.5},
+    {age:'25-34', m:10.2, f:9.8},
+    {age:'15-24', m:9.1, f:8.6},
+    {age:'5-14', m:8.0, f:7.6},
+    {age:'0-4', m:3.4, f:3.3},
+  ];
+  const maxVal = 15;
+  container.innerHTML = groups.map(g => {
+    const mPct = (g.m / maxVal) * 45;
+    const fPct = (g.f / maxVal) * 45;
+    const isOld = g.age.includes('65') || g.age.includes('75');
+    const isYoung = g.age.includes('0-4') || g.age.includes('5-14');
+    return `<div class="pyramid-bar-row">
+      <span class="pyramid-label">${g.age}</span>
+      <div class="pyramid-bars">
+        <div class="pyramid-bar-m" style="width:${mPct}%;${isOld?'background:linear-gradient(90deg,#FF2040,rgba(255,32,64,0.4));':''};${isYoung?'opacity:0.4;':''}"></div>
+        <span class="pyramid-center">${(g.m+g.f).toFixed(1)}%</span>
+        <div class="pyramid-bar-f" style="width:${fPct}%;${isOld?'background:linear-gradient(90deg,rgba(255,30,100,0.6),rgba(255,0,80,0.9));':''};${isYoung?'opacity:0.4;':''}"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ── KOREA SPEND CHART ── */
+function drawKoreaChart() {
+  const canvas = document.getElementById('korea-chart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth; const H = 120;
+  canvas.width = W; canvas.height = H;
+
+  const years = [2006,2008,2010,2012,2014,2016,2018,2020,2022,2024];
+  const spend = [1.5,5,10,18,30,50,70,100,150,200]; // cumulative $B
+  const tfr   = [1.32,1.25,1.23,1.30,1.21,1.17,0.98,0.84,0.78,0.72];
+
+  const pad = {l:34, r:34, t:12, b:18};
+  const W2 = W-pad.l-pad.r; const H2 = H-pad.t-pad.b;
+
+  ctx.fillStyle = '#010208'; ctx.fillRect(0,0,W,H);
+
+  // Spend bars
+  const maxSpend = 200;
+  years.forEach((yr, i) => {
+    const x = pad.l + (i / (years.length-1)) * W2;
+    const barH = (spend[i]/maxSpend) * (H2 * 0.8);
+    const bw = W2 / years.length - 6;
+    ctx.fillStyle = 'rgba(201,168,76,0.15)';
+    ctx.fillRect(x - bw/2, H-pad.b-barH, bw, barH);
+    ctx.fillStyle = 'rgba(100,120,150,0.4)'; ctx.font = '6px "Share Tech Mono"';
+    ctx.textAlign = 'center'; ctx.fillText(yr, x, H-3);
+  });
+
+  // TFR line (right axis, scaled)
+  const minTfr = 0.6, maxTfr = 1.5;
+  const tfrY = (t) => pad.t + (1-(t-minTfr)/(maxTfr-minTfr))*H2;
+  ctx.beginPath();
+  years.forEach((yr, i) => {
+    const x = pad.l + (i/(years.length-1))*W2;
+    const y = tfrY(tfr[i]);
+    i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  });
+  ctx.strokeStyle = '#FF0011'; ctx.lineWidth = 2;
+  ctx.shadowColor = '#FF0011'; ctx.shadowBlur = 8;
+  ctx.stroke(); ctx.shadowBlur = 0;
+
+  // Y axis labels
+  ctx.fillStyle = 'rgba(201,168,76,0.5)'; ctx.font = '7px "Share Tech Mono"';
+  ctx.textAlign = 'left'; ctx.fillText('$200B', pad.l-32, pad.t+8);
+  ctx.fillText('$0', pad.l-20, H-pad.b);
+
+  ctx.fillStyle = 'rgba(255,0,17,0.5)'; ctx.textAlign = 'right';
+  ctx.fillText('1.5', W-6, tfrY(1.5)+4);
+  ctx.fillText('0.7', W-6, tfrY(0.7)+4);
+}
+
+/* ── WAGE CHART ── */
+function drawWageChart() {
+  const canvas = document.getElementById('wage-chart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth; const H = 120;
+  canvas.width = W; canvas.height = H;
+
+  const years = [1980,1985,1990,1995,2000,2005,2010,2015,2020,2024];
+  const wages = [100,108,118,122,128,132,138,142,145,148];  // indexed
+  const costs = [100,120,148,180,225,280,340,420,490,560];  // indexed
+
+  const pad = {l:34, r:10, t:12, b:18};
+  const W2 = W-pad.l-pad.r; const H2 = H-pad.t-pad.b;
+  const maxVal = 600;
+  const xOf = i => pad.l + (i/(years.length-1))*W2;
+  const yOf = v => pad.t + (1-v/maxVal)*H2;
+
+  ctx.fillStyle = '#010408'; ctx.fillRect(0,0,W,H);
+
+  // Wages line
+  ctx.beginPath();
+  wages.forEach((v,i) => i===0 ? ctx.moveTo(xOf(i),yOf(v)) : ctx.lineTo(xOf(i),yOf(v)));
+  ctx.strokeStyle = '#0A84FF'; ctx.lineWidth = 2; ctx.stroke();
+
+  // Costs line
+  ctx.beginPath();
+  costs.forEach((v,i) => i===0 ? ctx.moveTo(xOf(i),yOf(v)) : ctx.lineTo(xOf(i),yOf(v)));
+  ctx.strokeStyle = '#FF1E3C'; ctx.lineWidth = 2;
+  ctx.shadowColor = '#FF1E3C'; ctx.shadowBlur = 6; ctx.stroke(); ctx.shadowBlur = 0;
+
+  // Area between
+  ctx.beginPath();
+  costs.forEach((v,i) => i===0 ? ctx.moveTo(xOf(i),yOf(v)) : ctx.lineTo(xOf(i),yOf(v)));
+  wages.slice().reverse().forEach((v,i) => ctx.lineTo(xOf(years.length-1-i),yOf(v)));
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(255,30,60,0.07)'; ctx.fill();
+
+  // Y axis
+  [100,200,300,400,500].forEach(v => {
+    const y = yOf(v);
+    ctx.fillStyle = 'rgba(100,120,150,0.4)'; ctx.font = '7px "Share Tech Mono"';
+    ctx.textAlign = 'right'; ctx.fillText(v, pad.l-4, y+3);
+  });
+
+  // X axis labels
+  ctx.fillStyle = 'rgba(100,120,150,0.4)';
+  ctx.textAlign = 'center';
+  [0,4,9].forEach(i => ctx.fillText(years[i], xOf(i), H-3));
+}
+
+/* ── INTERSECTION OBSERVER FOR CHARTS ── */
+const drawn = new Set();
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting && !drawn.has(e.target.id)) {
+      drawn.add(e.target.id);
+      if (e.target.id === 'global-tfr-chart') drawGlobalTFR();
+      if (e.target.id === 'china-chart') drawChinaChart();
+      if (e.target.id === 'korea-chart') drawKoreaChart();
+      if (e.target.id === 'wage-chart') drawWageChart();
+    }
+  });
+}, {threshold: 0.3});
+
+['global-tfr-chart','china-chart','korea-chart','wage-chart'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) observer.observe(el);
+});
+
+/* ── SCROLL TO ── */
+function scrollTo(hash) {
+  const el = document.querySelector(hash);
+  if (el) el.scrollIntoView({behavior: 'smooth'});
+}
+
+/* ── INIT ── */
+document.addEventListener('DOMContentLoaded', () => {
+  initChinaRain();
+  drawJapanPyramid();
+});
+</script>
+</body>
+</html>
